@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Citizen Workout Display</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto+Condensed:wght@500;600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a gym's TV board, read from across the room
+   IDEA the existing Citizen "Workout of the Day" graphic, made live
+   PICTURE the numbered block cards themselves, filling the screen
+   COLOUR near-black ground, warm charcoal cards, Citizen tan for tags, rules and notes
+   TYPE Oswald for the title, Roboto Condensed for blocks, Montserrat for the wordmark
+   LAYOUT TV/laptop: header strip, one column per block, footer; phone: cards stacked */
+:root{color-scheme:dark;--bg:#0a0909;--card:#1b1816;--head:#111010;--ink:#f3eee8;--tan:#d9c0a0;--tanInk:#1a1512;--note:#cfae84;--line:#d9c0a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.2 "Roboto Condensed",Arial Narrow,sans-serif;overflow-x:clip}
+.screen{display:flex;flex-direction:column;min-height:100%}
+header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:clamp(16px,2.4vw,40px);padding:clamp(18px,2.4vh,30px) max(3vw,16px,env(safe-area-inset-right,0px)) clamp(18px,2.4vh,30px) max(5vw,16px,env(safe-area-inset-left,0px));background:radial-gradient(60% 140% at 68% 0%,#3a332d 0%,#1d1916 45%,#0d0c0b 100%);border-bottom:1px solid #000}
+.logo{text-align:center;line-height:1}
+.logo b{display:block;font:600 clamp(26px,2.6vw,46px)/1 Montserrat,sans-serif;letter-spacing:.32em;margin-right:-.32em}
+.logo i{display:block;font:500 clamp(13px,1.2vw,21px)/1 Montserrat,sans-serif;letter-spacing:.55em;margin-right:-.55em;font-style:normal;margin-top:.55em}
+.rule{width:2px;align-self:stretch;background:#e9e3dc;opacity:.85;margin-block:4px}
+h1{margin:0;font:700 clamp(36px,5.2vw,92px)/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap}
+.when{background:#000;padding:clamp(12px,1.6vh,22px) clamp(18px,2.6vw,46px);border-left:2px solid #e9e3dc}
+.when b{display:block;font:700 clamp(24px,2.7vw,46px)/1 "Roboto Condensed",sans-serif;text-transform:uppercase}
+.when span{display:block;font:600 clamp(14px,1.45vw,25px)/1 "Roboto Condensed",sans-serif;text-transform:uppercase;margin-top:.35em}
+main{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(12px,1.2vw,22px);padding:clamp(12px,1.3vh,22px) max(2.4vw,16px,env(safe-area-inset-right,0px)) 0 max(2.4vw,16px,env(safe-area-inset-left,0px))}
+.card{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:clamp(10px,1vw,18px);background:var(--card);overflow:hidden}
+.ch{display:flex;align-items:center;gap:.7em;background:var(--head);padding:1.1vh 1vw 1.2vh;font-size:calc(var(--hs,1.5) * 1vw);min-height:9vh}
+.num{flex:none;display:grid;place-items:center;width:2.05em;height:2.05em;border-radius:50%;background:var(--tan);color:var(--tanInk);font:700 1.25em/1 "Roboto Condensed",sans-serif}
+.ttl{font-weight:700;text-transform:uppercase;line-height:1.05;margin-top:.35em}
+.cb{flex:1;position:relative;overflow:hidden}
+.fit{position:absolute;inset:0;padding:1.1em 1.1em 1em;font-size:40px}
+.tag{display:inline-block;background:var(--tan);color:var(--tanInk);border-radius:.2em;padding:.12em .3em .1em;margin:.25em 0 .2em;font-weight:700;text-transform:uppercase;line-height:1.12}
+.mv{margin:.08em 0;line-height:1.17}
+.lbl{font-weight:700;color:var(--note);text-transform:uppercase;font-size:.62em;letter-spacing:.04em;margin:.7em 0 .1em}
+.into{font-weight:700;text-transform:uppercase;font-size:.74em;margin:.35em 0 .1em}
+hr{border:0;border-top:2px solid var(--line);margin:.55em 0 .45em;opacity:.9}
+.notes{font-weight:700;color:var(--note);text-transform:uppercase;font-size:.6em;line-height:1.25}
+.notes p{margin:.15em 0}
+footer{display:flex;align-items:center;gap:clamp(20px,4vw,90px);padding:clamp(18px,3.4vh,44px) max(2.6vw,16px,env(safe-area-inset-right,0px)) calc(clamp(18px,3.4vh,44px) + env(safe-area-inset-bottom,0px)) max(2.6vw,16px,env(safe-area-inset-left,0px))}
+footer::before,footer::after{content:"";flex:1;border-top:2px solid #e9e3dc;opacity:.85}
+footer span{font:500 clamp(14px,1.75vw,30px)/1 Montserrat,sans-serif;letter-spacing:.32em;margin-right:-.32em;white-space:nowrap}
+.empty{grid-column:1/-1;display:grid;place-items:center;text-align:center;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:clamp(20px,2.4vw,40px);padding:6vh 4vw}
+.empty small{display:block;color:var(--note);font-size:.6em;margin-top:.6em}
+@media (max-width:899px),(orientation:portrait){
+  header{grid-template-columns:auto 1fr;row-gap:14px}
+  header .rule{display:none}
+  h1{grid-column:1/-1;grid-row:1;font-size:clamp(34px,9vw,60px);white-space:normal}
+  .when{justify-self:end}
+  main{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding-top:16px}
+  .ch{font-size:19px;min-height:0;padding:12px 14px}
+  .cb{overflow:visible}
+  .fit{position:static;font-size:22px!important;padding:16px 16px 18px}
+}
+</style>
+
+<div class="screen">
+  <header>
+    <div class="logo"><b>CITIZEN</b><i>GYM</i></div>
+    <div class="rule"></div>
+    <h1>Workout of the Day</h1>
+    <div class="when"><b id="dow">&nbsp;</b><span id="dt">&nbsp;</span></div>
+  </header>
+  <main id="cards"></main>
+  <footer><span>EFFORT = CHANGE</span></footer>
+</div>
+
+<script>
+{
+const WEEK = [{"date": "2026-12-25", "blocks": ["Gym Closed // Christmas Day\n\nClasses resume Monday, Dec 28.", "At-Home Holiday Workout // 20 Minutes (optional)\n\n4 Rounds, easy pace:\n20 Air squats\n10-15 Push ups\n20 Alt. reverse lunges\n15 Sit ups\n0:45 Plank\n\nNo equipment needed. Do it any day of the break."]}, {"date": "2026-12-26", "blocks": ["Gym Closed // Boxing Day\n\nClasses resume Monday, Dec 28."]}, {"date": "2026-12-27", "blocks": ["Gym Closed // Sunday\n\nClasses resume Monday, Dec 28."]}, {"date": "2026-12-28", "blocks": ["Warm Up // 10 Minutes\n\n2:00 Easy bike or row, then\n3 Rounds:\n8/8 Supported hip airplanes\n10 Glute bridges\n10 Deadbugs\n5/5 Bodyweight reverse lunges\n\nThen build to your first working set of reverse lunges", "Primary // 15 Minutes\n\nEvery 3:00 x 5\n6/6 Barbell reverse lunges (back rack) @ RPE 7-8", "Supplemental Strength // 12 Minutes\n\nEvery 3:00 x 4\nA) 10-12 Barbell RDLs\nB) 5-8 Wide grip pull ups (strict, banded or ring-row scaled)\n\nRPE 7-8", "Conditioning // 10 Minutes\n\nAMRAP 10\n200m Row\n10 Kettlebell goblet squats\n2 Lengths farmers carry\n\nPace: RPE 6-7"]}, {"date": "2026-12-29", "blocks": ["Warm Up // 10 Minutes\n\n2:00 Easy machine + 1:00 Jump rope, then\n3 Rounds:\n5/5 Half-kneeling thoracic rotations\n5 Inchworms\n0:20 Hollow hold\n5/5 Light kettlebell clean + press", "Skill // 10 Minutes\n\nKettlebell clean + press\nEvery 2:00 x 5\n3 Kettlebell cleans + 3 strict presses (each side)\n\nPick a bell you can press strictly for every rep.", "Engine // 25 Minutes\n\nAMRAP 25 @ RPE 6\n500m Row\n12 Alt. kettlebell snatches\n10 Burpees\n12/9 Cal bike", "Accessory // 6 Minutes\n\n2 Sets:\n12 Single leg deficit calf raises (each side)\n0:20-0:30 Copenhagen plank (each side)"]}, {"date": "2026-12-30", "blocks": ["Warm Up // 10 Minutes\n\n2:00 Easy row or ski, then\n3 Rounds:\n5/5 Open books\n10 Band pull-aparts\n10 Banded external rotations\n8 Push ups (2s lower)\n\nThen build to your first working set of bench press", "Primary // 15 Minutes\n\nEvery 3:00 x 5\n6 Bench press @ RPE 7-8", "Supplemental Strength // 12 Minutes\n\nEvery 3:00 x 4\nA) 10/10 Single arm dumbbell row\nB) 10/10 Rear foot elevated split squat (dumbbells)\n\nRPE 7-8", "Conditioning // 10 Minutes\n\n5 Rounds:\n250/200m Row\n2 Lengths farmers carry\nRest 0:30\n\nPace: RPE 7"]}, {"date": "2026-12-31", "blocks": ["Gym Closed // New Year's Eve\n\nClasses resume Saturday, Jan 2."]}, {"date": "2027-01-01", "blocks": ["Gym Closed // New Year's Day\n\nClasses resume Saturday, Jan 2.", "At-Home New Year's Workout // 20 Minutes (optional)\n\nEMOM 20 (5 rounds), easy pace:\nMin 1: 15 Air squats\nMin 2: 10 Push ups\nMin 3: 20 Alt. reverse lunges\nMin 4: 0:40 Plank\n\nNo equipment needed."]}, {"date": "2027-01-02", "blocks": ["Warm Up // 10 Minutes\n\n2:00 Easy bike or row, then\n3 Rounds:\n8/8 Ankle rocks\n10 Banded lateral steps\n10 Deadbugs\n8 Goblet squats (3s lower)\n\nThen build to your first working set of front squats", "Power Primer // 4 Minutes\n\n3 Sets:\n3 Box jumps (step down, full reset)", "Primary // 15 Minutes\n\nEvery 3:00 x 5\n6 Double kettlebell or dumbbell front squats @ RPE 7-8\n\n*Maxed out on bells? Add a 3s lower and a 1s pause at the bottom.", "Supplemental Strength // 12 Minutes\n\nEvery 3:00 x 4\nA) 8-10/8-10 Low incline top-down alternating dumbbell bench press (hold both at the top, lower and press one arm at a time)\nB) 8-12 Ring rows\n\nRPE 7-8", "Partner Conditioning // 12 Minutes\n\nAMRAP 12 (relay, you go, I go)\n10/8 Cal bike\n10 Kettlebell swings\n8 Burpees\n\nKettlebell: 53/35 lbs"]}, {"date": "2027-01-03", "blocks": ["Warm Up // 8 Minutes\n\n3:00 Easy machine, then\n2 Rounds:\n10 Alt. groiners\n5 Walkouts + push up\n10 Deadbugs\n\nThen walk through each station with your partner", "Community Endurance // 45 Minutes\n\nTeams of 2\n0:00-15:00: Easy row, ski or bike, switch every 1:00\n15:00-30:00: EMOM 15\nMin 1: 12 Goblet squats\nMin 2: 10 Push ups\nMin 3: 0.2 mi Bike, or 200m Row or Ski\n30:00-45:00: Easy row, ski or bike, switch every 1:00\n\nPace: RPE 5-6"]}];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const localISO = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+
+const TAG = /^(\d+(\s*[–-]\s*\d+)?\s+rounds?\b.*|\d+\s+sets?\b.*|every\s.*|emom\s*\d*.*|amrap\s*\d*.*|for time:?|\d+:\d\d\s+on\s.*|alternate between.*|tabata.*)$/i;
+const NOTE = /^[A-Za-z][A-Za-z\s’'/]{2,24}:\s*\S/;
+
+function parseBlock(raw){
+  const lines = raw.split(/\r?\n/).map(l => l.trim());
+  let i = lines.findIndex(l => l);
+  let title = lines[i] || '';
+  if (title.includes('//')) { i++; } else { title = ''; }
+  title = title.replace(/\s*\/\/\s*$/,'').replace(/\s*\/\/\s*/,' // ');
+  const body = [], notes = [];
+  for (const l of lines.slice(i)) {
+    if (!l) continue;
+    if (/^into,?$/i.test(l)) { body.push({k:'into'}); continue; }
+    if (/^-+$/.test(l)) { body.push({k:'hr'}); continue; }
+    if (/^block\s+[a-z0-9]+$/i.test(l) || /^from\s+\d+:\d\d/i.test(l)) { body.push({k:'lbl', t:l}); continue; }
+    if (TAG.test(l)) { body.push({k:'tag', t:l.replace(/:$/,'') + (/rounds?$|sets?$/i.test(l.replace(/:$/,''))?':':'')}); continue; }
+    if (NOTE.test(l) && !/^(min|odd|even)\b/i.test(l)) { notes.push(l); continue; }
+    body.push({k:'mv', t:l});
+  }
+  return {title, body, notes};
+}
+
+function cardHTML(b, n){
+  const parts = b.body.map(x => {
+    if (x.k === 'into') return '<hr><div class="into">Into,</div>';
+    if (x.k === 'hr') return '<hr>';
+    if (x.k === 'lbl') return '<div class="lbl">'+esc(x.t)+'</div>';
+    if (x.k === 'tag') return '<div><span class="tag">'+esc(x.t)+'</span></div>';
+    return '<div class="mv">'+esc(x.t)+'</div>';
+  }).join('');
+  const notes = b.notes.length ? '<hr><div class="notes">'+b.notes.map(t => '<p>'+esc(t)+'</p>').join('')+'</div>' : '';
+  return '<section class="card"><div class="ch"><span class="num">'+n+'</span><span class="ttl">'+esc(b.title || 'Block '+n)+'</span></div><div class="cb"><div class="fit">'+parts+notes+'</div></div></section>';
+}
+
+const cards = document.getElementById('cards');
+let current = null;
+
+function show(iso){
+  current = iso;
+  const d = parseISO(iso);
+  document.getElementById('dow').textContent = d.toLocaleDateString('en-CA',{weekday:'long'});
+  document.getElementById('dt').textContent = d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const day = WEEK.find(x => x.date === iso);
+  if (!day) {
+    const last = WEEK[WEEK.length-1].date;
+    cards.innerHTML = '<div class="empty"><div>Workout coming soon'+'<small>'+(iso > last ? 'Next week’s programming hasn’t been loaded yet.' : 'No programming found for this day.')+'</small></div></div>';
+    return;
+  }
+  cards.innerHTML = day.blocks.map((raw,k) => cardHTML(parseBlock(raw), k+1)).join('');
+  fit();
+}
+
+function fitOne(el, start){
+  const box = el.parentElement;
+  let size = start;
+  el.style.fontSize = size + 'px';
+  while (size > 11 && (el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1)) {
+    size *= 0.96; el.style.fontSize = size + 'px';
+  }
+  return size;
+}
+
+function fit(){
+  const wide = matchMedia('(min-width:900px) and (orientation:landscape)').matches;
+  const els = [...document.querySelectorAll('.fit')];
+  const n = els.length;
+  cards.style.setProperty('--hs', n >= 4 ? 1.35 : n === 3 ? 1.5 : 1.6);
+  if (!wide) { els.forEach(el => el.style.fontSize = ''); return; }
+  const start = Math.min(innerHeight * 0.05, innerWidth * (n >= 4 ? 0.024 : 0.028), 60);
+  // Size every card the same, like the original graphics; only a very long block goes smaller on its own
+  const sizes = els.map(el => fitOne(el, start));
+  const sorted = [...sizes].sort((a,b) => a-b);
+  const median = sorted[Math.floor(sorted.length/2)];
+  const common = Math.max(sorted[0], median * 0.7);
+  els.forEach((el,i) => fitOne(el, Math.min(common, sizes[i])));
+}
+
+const fromHash = () => /^#\d{4}-\d{2}-\d{2}$/.test(location.hash) ? location.hash.slice(1) : null;
+show(fromHash() || localISO(new Date()));
+
+addEventListener('hashchange', () => { const h = fromHash(); if (h) show(h); });
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const d = parseISO(current); d.setDate(d.getDate() + (e.key === 'ArrowRight' ? 1 : -1));
+  show(localISO(d));
+});
+const ro = new ResizeObserver(() => fit()); ro.observe(document.body);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+// Roll over to the new day at midnight and pick up any republished workouts each morning
+setInterval(() => {
+  const today = localISO(new Date());
+  if (!fromHash() && current !== today) location.reload();
+}, 60000);
+}
+</script>
+
+</body></html>
